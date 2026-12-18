@@ -4,6 +4,8 @@
 
 **升级顺序：先升级服务器/VPS 上的 [dsh-dot-mcp-server](https://github.com/hartienyu/dsh-dot-mcp-server) 到 0.2.0 或更高稳定版，再升级插件。** 0.1 可能忽略幂等键，导致重试创建重复任务。插件每次写入前都重新检查 `/api/status`，版本太旧、缺失或检查失败时停止写入。不要让新旧实例混在同一个负载均衡池中。
 
+> **已知限制（2026-12-17 起）**：ChatGPT Plus 等 ChatGPT 订阅账号目前**无法**通过 Dot 云端原生子代理调用 `gpt-6.3-astra`（即使界面仍显示可选，启动新子代理也会在回复前直接报错 `The 'gpt-6.3-astra' model is not supported when using Codex with a ChatGPT account`，所有推理档位均被拒绝）。临时绕过方式：将 `defaultModel` / 请求 `model` 改为 `gpt-6.2-astra`，或将 `mode` 设为 `direct` 由主 Dot 直接回复。
+
 ## 安装与配置
 
 1. 准备 Node.js **≥ 22.13.0** 和 DSH。在服务器/VPS 部署中继，按服务端文档在 ChatGPT 中配置 **Dot MCP Server**，让 Dot 订阅目标队列的 `job.created`。该订阅与 DSH 插件是两个独立步骤。
@@ -15,7 +17,7 @@
 mcpRelayUrl: https://relay.example.invalid/PRIVATE_PREFIX
 mcpAdminTokenEnv: DOT_MCP_ADMIN_TOKEN
 mcpQueue: default
-defaultModel: gpt-6.3-astra
+defaultModel: gpt-6.2-astra # Plus 等 ChatGPT 账号目前无法通过 Dot 子代理调用 gpt-6.3-astra
 defaultReasoningEffort: ultra
 defaultMode: subagent
 defaultTimeoutSec: 600
